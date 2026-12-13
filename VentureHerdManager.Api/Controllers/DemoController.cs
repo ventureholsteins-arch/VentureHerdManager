@@ -466,12 +466,12 @@ public class DemoController : ControllerBase
             },
             new BreedingEvent
             {
-                AnimalId = willow.AnimalId, BreedingDate = utcNow.AddDays(-245),
+                AnimalId = willow.AnimalId, BreedingDate = utcNow.AddDays(-259),
                 SireUsed = "Nordic Chief", BreedingType = BreedingType.AI,
-                PregnancyStatus = PregnancyStatus.Pregnant, PregnancyCheckDate = utcNow.AddDays(-210),
-                PregnancyCheckDueDate = utcNow.AddDays(-210), ExpectedDueDate = utcNow.AddDays(35),
-                RecommendedDryOffDate = utcNow.AddDays(5), CloseUpDate = utcNow.AddDays(20),
-                Notes = "Dry cow due next month.", CreatedBy = seedUser, UpdatedBy = seedUser
+                PregnancyStatus = PregnancyStatus.Pregnant, PregnancyCheckDate = utcNow.AddDays(-224),
+                PregnancyCheckDueDate = utcNow.AddDays(-224), ExpectedDueDate = utcNow.AddDays(21),
+                RecommendedDryOffDate = utcNow.AddDays(-9), CloseUpDate = utcNow.AddDays(6),
+                Notes = "Dry cow due in three weeks.", CreatedBy = seedUser, UpdatedBy = seedUser
             });
 
         _context.DryOffEvents.AddRange(

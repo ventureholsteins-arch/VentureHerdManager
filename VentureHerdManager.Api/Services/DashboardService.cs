@@ -90,17 +90,24 @@ public class DashboardService
                 today,
                 animalNameDict));
 
-        var milkingClassifications = await SafeLoadAsync(
+        var classificationCowIds = animals
+            .Where(animal => animal.AnimalStage is AnimalStage.Milking or AnimalStage.Dry)
+            .Select(animal => animal.AnimalId)
+            .ToList();
+        var herdClassifications = await SafeLoadAsync(
             "classification summary",
             () => _classificationService
-                .GetLatestClassificationsForAnimalsAsync(milkingCowIds));
+                .GetLatestClassificationsForAnimalsAsync(classificationCowIds));
+        var milkingClassifications = herdClassifications
+            .Where(classification => milkingCowIds.Contains(classification.AnimalId))
+            .ToList();
 
         var scoredMilkingScores = milkingClassifications
             .Where(classification => classification.Score.HasValue)
             .Select(classification => classification.Score!.Value)
             .ToList();
 
-        var scoredMilkingBaas = milkingClassifications
+        var scoredHerdBaas = herdClassifications
             .Where(classification => classification.Baa.HasValue)
             .Select(classification => classification.Baa!.Value)
             .ToList();
@@ -137,7 +144,7 @@ public class DashboardService
             recentHeats,
             recentBreedings,
             scoredMilkingScores,
-            scoredMilkingBaas,
+            scoredHerdBaas,
             percentExcellent2ndLactationOrHigher);
     }
 
@@ -519,7 +526,7 @@ public class DashboardService
         List<dynamic> recentHeats,
         List<dynamic> recentBreedings,
         List<decimal> scoredMilkingScores,
-        List<decimal> scoredMilkingBaas,
+        List<decimal> scoredHerdBaas,
         decimal percentExcellent2ndLactationOrHigher)
     {
         return new
@@ -550,9 +557,9 @@ public class DashboardService
                     scoredMilkingScores),
             HerdBaaAverage =
                 CalculateHerdAverageExcludingBottom10(
-                    scoredMilkingBaas),
+                    scoredHerdBaas),
             AnimalsWithScore = scoredMilkingScores.Count,
-            AnimalsWithBaa = scoredMilkingBaas.Count,
+            AnimalsWithBaa = scoredHerdBaas.Count,
             PercentExcellent2ndLactationOrHigher =
                 percentExcellent2ndLactationOrHigher,
 

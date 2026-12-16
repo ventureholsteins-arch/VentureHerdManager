@@ -152,6 +152,8 @@ const isHealthPaperReport = computed(() => report.value === 'healthPapers')
 const isTimelineReport = computed(() => ['breedings', 'pregnancyChecksDue', 'heiferPregChecks', 'cowPregChecks'].includes(report.value))
 const isDueWithinEightMonthsReport = computed(() => report.value === 'dueWithinEightMonths')
 const isClassificationReport = computed(() => report.value === 'classificationScores')
+const scoreText = (label?: string | null, score?: number | null) =>
+  label?.trim() || score?.toString() || '—'
 const isGenomicReport = computed(() => report.value === 'genomicResults')
 const isWideReport = computed(() => isGenomicReport.value || report.value === 'suggestedSell')
 const fmt = (value: string | null) => value ? new Date(value).toLocaleDateString() : '—'
@@ -256,7 +258,18 @@ onMounted(async () => {
             <template v-else-if="isSireReport"><td>{{ row.sire }}</td><td>{{ row.animals }}</td><td>{{ row.breedings }}</td><td>{{ row.pregnant }}</td><td>{{ row.open }}</td><td>{{ row.toCheck }}</td><td>{{ fmt(row.lastUsed) }}</td></template>
             <template v-else-if="report === 'lastMonthHeats'"><td>{{ row.animalName }}</td><td>{{ fmt(row.heatDateTime) }}</td><td>{{ row.notes || '—' }}</td></template>
             <template v-else-if="isDueWithinEightMonthsReport"><td>{{ row.animalName }}</td><td>{{ row.sireUsed }}</td><td>{{ fmt(row.expectedDueDate || row.pregnancyCheckDueDate) }}</td><td class="write-field"></td></template>
-            <template v-else-if="isClassificationReport"><td><strong>{{ row.animalName }}</strong></td><td>{{ row.currentLabel || '' }} {{ row.currentScore }}</td><td>{{ row.currentBaa ?? '—' }}</td><td>{{ fmt(row.currentDate) }}</td><td class="history-cell"><span v-if="!row.previousScores?.length">No previous score</span><span v-for="prior in row.previousScores" :key="`${prior.date}-${prior.score}`">{{ fmt(prior.date) }}: {{ prior.classificationLabel || '' }} {{ prior.score }} · BAA {{ prior.baa ?? '—' }}</span></td></template>
+            <template v-else-if="isClassificationReport">
+              <td><strong>{{ row.animalName }}</strong></td>
+              <td>{{ scoreText(row.currentLabel, row.currentScore) }}</td>
+              <td>{{ row.currentBaa ?? '—' }}</td>
+              <td>{{ fmt(row.currentDate) }}</td>
+              <td class="history-cell">
+                <span v-if="!row.previousScores?.length">No previous score on file</span>
+                <span v-for="(prior, index) in row.previousScores" :key="index" style="white-space: normal">
+                  {{ fmt(prior.date) }}: {{ scoreText(prior.classificationLabel, prior.score) }} · BAA {{ prior.baa ?? '—' }}
+                </span>
+              </td>
+            </template>
             <template v-else-if="isGenomicReport"><td><strong>{{ row.animalName }}</strong></td><td>{{ fmt(row.reportDate) }}</td><td>{{ row.tpi ?? '—' }}</td><td>{{ row.netMerit ?? '—' }}</td><td>{{ row.milkPta ?? '—' }}</td><td>{{ row.daughterPregnancyRate ?? '—' }}</td><td>{{ row.productiveLife ?? '—' }}</td><td>{{ row.typeScore ?? '—' }}</td><td>{{ row.udderComposite ?? '—' }}</td><td>{{ row.feetLegsComposite ?? '—' }}</td></template>
             <template v-else-if="isTimelineReport"><td>{{ row.animalName }}</td><td>{{ fmt(row.breedingDate) }}</td><td>{{ row.sireUsed }}</td><td>{{ fmt(row.expectedDueDate || row.pregnancyCheckDueDate) }}</td><td>{{ row.pregnancyStatus }}</td><td class="write-field"></td></template>
             <template v-else-if="isEmbryoReport"><td>{{ row.code || `#${row.embryoRecordId}` }}</td><td>{{ row.donor || '—' }} × {{ row.sire || '—' }}</td><td>{{ row.grade || '—' }}</td><td>{{ row.recipientName || '—' }}</td><td>{{ fmt(row.implantDate) }}</td><td>{{ row.status }}</td></template>

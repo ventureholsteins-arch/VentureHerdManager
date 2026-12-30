@@ -102,9 +102,33 @@ export async function loadLatestClassifications(
 }
 
 export async function getAnimalsBasic(): Promise<Animal[]> {
-  const response = await fetch(`${API_BASE}/Animals`)
-  if (!response.ok) throw new Error('Failed to load animals')
-  return response.json()
+  // A paused SQL database can produce 503 while it starts. Retry reads only,
+  // with a hard deadline; do not retry writes or keep the server awake.
+  const controller = new AbortController()
+  const timeout = window.setTimeout(() => controller.abort(), 75_000)
+  const deadline = Date.now() + 75_000
+  let delay = 1500
+  try {
+    while (true) {
+      const response = await fetch(`${API_BASE}/Animals`, { signal: controller.signal })
+      if (response.ok) return await response.json()
+      if (response.status !== 503) {
+        throw new Error(`Failed to load animals (HTTP ${response.status})`)
+      }
+      if (Date.now() + delay >= deadline) {
+        throw new Error('The herd database is still waking up. Please refresh shortly.')
+      }
+      await new Promise(resolve => window.setTimeout(resolve, delay))
+      delay = Math.min(delay * 2, 8000)
+    }
+  } catch (error) {
+    if (controller.signal.aborted) {
+      throw new Error('The herd database is still waking up. Please refresh shortly.')
+    }
+    throw error
+  } finally {
+    window.clearTimeout(timeout)
+  }
 }
 
 export async function getAnimal(animalId: number): Promise<Animal> {

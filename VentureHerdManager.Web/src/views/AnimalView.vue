@@ -23,6 +23,7 @@ import {
 import {
   getDryOffEvents,
   recordDryOff,
+  correctDryOffDate,
   type DryOffEvent
 } from '../api/dryOffs'
 
@@ -205,6 +206,10 @@ const dryReason = ref('')
 const dryNotes = ref('')
 const drySaving = ref(false)
 const drySaveStatus = ref('')
+const editingDryOffId = ref<number | null>(null)
+const correctedDryDate = ref('')
+const dryDateSaving = ref(false)
+const dryDateStatus = ref('')
 
 const showNoteForm = ref(false)
 const showSoldForm = ref(false)
@@ -747,6 +752,29 @@ function daysSinceDate(value: string): number {
   eventDate.setHours(0, 0, 0, 0)
   today.setHours(0, 0, 0, 0)
   return Math.max(0, Math.round((today.getTime() - eventDate.getTime()) / 86_400_000))
+}
+
+function editDryOffDate(dry: DryOffEvent) {
+  editingDryOffId.value = dry.dryOffEventId
+  correctedDryDate.value = dry.dryOffDate.slice(0, 10)
+  dryDateStatus.value = ''
+}
+
+async function saveDryOffDate(dry: DryOffEvent) {
+  if (!correctedDryDate.value || dryDateSaving.value) return
+  dryDateSaving.value = true
+  dryDateStatus.value = ''
+  try {
+    const saved = await correctDryOffDate(dry.dryOffEventId, dry.dryOffDate.slice(0, 10), correctedDryDate.value)
+    dryOffEvents.value = dryOffEvents.value.map(item => item.dryOffEventId === saved.dryOffEventId ? saved : item)
+      .sort((a, b) => b.dryOffDate.localeCompare(a.dryOffDate))
+    editingDryOffId.value = null
+    dryDateStatus.value = 'Dry-off date corrected. Original history retained.'
+  } catch (error) {
+    dryDateStatus.value = error instanceof Error ? error.message : 'Date correction failed.'
+  } finally {
+    dryDateSaving.value = false
+  }
 }
 
 async function saveDryOff() {
@@ -1845,6 +1873,7 @@ const currentDaysDry = computed(() => animal.value?.animalStage === 4 && dryOffE
 
       <section class="panel">
         <h2>Dry Off History</h2>
+        <p v-if="dryDateStatus" role="status">{{ dryDateStatus }}</p>
 
         <div
           v-if="dryOffEvents.length === 0"
@@ -1885,6 +1914,16 @@ const currentDaysDry = computed(() => animal.value?.animalStage === 4 && dryOffE
           <p v-if="dry.notes">
             {{ dry.notes }}
           </p>
+          <div v-if="editingDryOffId === dry.dryOffEventId" class="form-card">
+            <label>Correct dry-off date
+              <input type="date" v-model="correctedDryDate" :disabled="dryDateSaving">
+            </label>
+            <div class="form-actions">
+              <button type="button" :disabled="dryDateSaving || !correctedDryDate" @click="saveDryOffDate(dry)">Save date</button>
+              <button type="button" :disabled="dryDateSaving" @click="editingDryOffId = null">Cancel</button>
+            </div>
+          </div>
+          <button v-else type="button" :disabled="dryDateSaving" @click="editDryOffDate(dry)">Edit dry-off date</button>
         </div>
       </section>
 

@@ -2,7 +2,7 @@
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
-import { getAnimals } from '../api/animals'
+import { getAnimalsBasic, loadLatestClassifications } from '../api/animals'
 import { getHerdActivity, getEmbryoImplants, type HerdActivityResponse, type EmbryoImplantResponse } from '../api/analytics'
 import { createAchievement, deleteAchievement, getAllAchievements, updateAchievement, type ShowAchievement } from '../api/showAchievements'
 import {
@@ -1672,7 +1672,8 @@ async function reloadReportsData() {
   }
 
   try {
-    animals.value = await getAnimals()
+    animals.value = await getAnimalsBasic()
+    void loadLatestClassifications(animals.value)
     const activeIds = new Set(animals.value
       .filter(animal => (animal.animalStatus ?? 0) === 0)
       .map(animal => animal.animalId))
@@ -1687,6 +1688,7 @@ async function reloadReportsData() {
       `${message} Local planner data remains available while the API recovers.`
   }
 
+  loading.value = false
   const results = await Promise.allSettled([
     loadRemoteEmbryos(),
     loadRemoteAchievements()
@@ -1708,7 +1710,6 @@ async function reloadReportsData() {
     }
   }
 
-  loading.value = false
 }
 
 function openAchievementsForShow(showName: string) {

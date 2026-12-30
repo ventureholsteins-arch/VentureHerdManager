@@ -1,3 +1,4 @@
+import { startupRead } from './startup'
 const API_BASE = import.meta.env.VITE_API_URL
 const KEY = 'venture-herd-admin-key'
 const EXPIRES_KEY = 'venture-herd-admin-key-expires'
@@ -28,7 +29,8 @@ export const clearAdminKey = () => {
 const headers = () => ({ 'Content-Type': 'application/json', 'X-Herd-Admin-Key': getAdminKey() })
 
 async function request(path: string, init?: RequestInit) {
-  const response = await fetch(`${API_BASE}/HerdData/${path}`, { ...init, headers: { ...headers(), ...(init?.headers || {}) } })
+  const send = init?.method ? fetch : startupRead
+  const response = await send(`${API_BASE}/HerdData/${path}`, { ...init, headers: { ...headers(), ...(init?.headers || {}) } })
   if (!response.ok) throw new Error(await response.text() || `Request failed (${response.status})`)
   return response.json()
 }

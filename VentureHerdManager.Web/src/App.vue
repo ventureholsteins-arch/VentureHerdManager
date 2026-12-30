@@ -15,43 +15,13 @@ const unlockKey = ref('')
 const unlockBusy = ref(false)
 const unlockError = ref('')
 const startupVisible = ref(false)
-const STARTUP_MINIMUM_MS = isDemoOnly ? 3500 : 0
-let wakeAbort: AbortController | null = null
-let startupTimer: number | null = null
-let startupShownAt = 0
 
 function beginStartup() {
   startupVisible.value = true
-  startupShownAt = Date.now()
-  if (startupTimer !== null) window.clearTimeout(startupTimer)
-  startupTimer = null
 }
 
 function finishStartup() {
-  const remaining = Math.max(0, STARTUP_MINIMUM_MS - (Date.now() - startupShownAt))
-  if (startupTimer !== null) window.clearTimeout(startupTimer)
-  startupTimer = window.setTimeout(() => {
-    startupVisible.value = false
-    startupTimer = null
-  }, remaining)
-}
-
-// One request when the access screen opens, not a recurring keep-alive.
-async function wakeDatabase() {
-  const api = (import.meta.env.VITE_API_URL as string | undefined)?.trim()
-  if (!api || wakeAbort) return
-  const controller = new AbortController()
-  wakeAbort = controller
-  const timer = window.setTimeout(() => controller.abort(), 75_000)
-  try {
-    const base = api.replace(/\/+$/, '').replace(/\/api$/i, '')
-    await fetch(`${base}/health/ready`, { cache: 'no-store', signal: controller.signal })
-  } catch {
-    // The dashboard handles availability; waking is best-effort.
-  } finally {
-    window.clearTimeout(timer)
-    wakeAbort = null
-  }
+  startupVisible.value = false
 }
 
 async function refreshAppearance() {
@@ -65,7 +35,6 @@ onMounted(async () => {
   window.addEventListener('herd-startup-begin', beginStartup)
   window.addEventListener('herd-startup-finish', finishStartup)
 
-  if (!appUnlocked.value && !isDemoOnly && !isPublicSharedShow) void wakeDatabase()
   if (!isPublicSharedShow) {
     try {
       await refreshAppearance()
@@ -76,8 +45,6 @@ onMounted(async () => {
 })
 
 onBeforeUnmount(() => {
-  wakeAbort?.abort()
-  if (startupTimer !== null) window.clearTimeout(startupTimer)
   window.removeEventListener('appearance-updated', refreshAppearance)
   window.removeEventListener('herd-startup-begin', beginStartup)
   window.removeEventListener('herd-startup-finish', finishStartup)

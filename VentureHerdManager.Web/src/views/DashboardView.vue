@@ -243,23 +243,38 @@ async function loadAnimals(retryOnFailure = true) {
     })
     const pregnancyPromise = getLatestPregnancyStatuses().catch((error) => {
       console.warn('Pregnancy statuses are temporarily unavailable:', error)
-      return {}
+      return latestPregnancyStatuses.value
     })
 
     const animalsResponse = await getAnimalsBasic()
-    animals.value = Array.isArray(animalsResponse) ? animalsResponse : []
+    if (!Array.isArray(animalsResponse)) throw new Error('Invalid herd response')
+    const previous = new Map(animals.value.map(animal => [animal.animalId, animal]))
+    for (const animal of animalsResponse) {
+      const cached = previous.get(animal.animalId)
+      if (cached) {
+        animal.latestScore = cached.latestScore
+        animal.latestBaa = cached.latestBaa
+      }
+    }
+    animals.value = animalsResponse
     const loadedAt = new Date().toISOString()
     lastUpdatedAt.value = loadedAt
     loading.value = false
 
-    const saveCache = () => localStorage.setItem(
-      dashboardCacheKey(),
-      JSON.stringify({
-        savedAt: loadedAt,
-        animals: animals.value,
-        latestPregnancyStatuses: latestPregnancyStatuses.value
-      } satisfies DashboardCachePayload)
-    )
+    const saveCache = () => {
+      try {
+        localStorage.setItem(
+          dashboardCacheKey(),
+          JSON.stringify({
+            savedAt: loadedAt,
+            animals: animals.value,
+            latestPregnancyStatuses: latestPregnancyStatuses.value
+          } satisfies DashboardCachePayload)
+        )
+      } catch (error) {
+        console.warn('Unable to store herd cache:', error)
+      }
+    }
     saveCache()
 
     void Promise.all([
@@ -267,6 +282,7 @@ async function loadAnimals(retryOnFailure = true) {
       pregnancyPromise,
       loadLatestClassifications(animals.value)
     ]).then(([appearanceResponse, latestStatuses]) => {
+      if (lastUpdatedAt.value !== loadedAt) return
       if (appearanceResponse) appearance.value = appearanceResponse
       latestPregnancyStatuses.value = latestStatuses
       // Replace the array so Vue updates classification labels populated in

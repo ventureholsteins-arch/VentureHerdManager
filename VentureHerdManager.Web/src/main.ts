@@ -7,9 +7,13 @@ import { createPinia } from 'pinia'
 import App from './App.vue'
 import router from './router'
 import './style.css'
+import { warmDatabase } from './api/startup'
 
 const isDemoOnly = import.meta.env.VITE_DEMO_ONLY === 'true'
 const apiBase = import.meta.env.VITE_API_URL as string | undefined
+if (apiBase && !isDemoOnly && !window.location.pathname.startsWith('/shows/')) {
+  void warmDatabase()
+}
 
 if (isDemoOnly && apiBase) {
   const storageKey = 'venture-herd-demo-session-id'

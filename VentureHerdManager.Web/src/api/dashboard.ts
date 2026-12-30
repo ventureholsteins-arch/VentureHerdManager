@@ -1,3 +1,4 @@
+import { startupRead } from './startup'
 const API_BASE = import.meta.env.VITE_API_URL
 
 export interface DashboardPregCheck {
@@ -141,7 +142,6 @@ function normalizeDashboardSummary(value: unknown): DashboardSummary {
 // Keep the last successful summary available long enough that normal app
 // navigation never waits on a sleeping Azure database.
 const DASHBOARD_CACHE_MAX_AGE_MS = 7 * 24 * 60 * 60_000
-const DASHBOARD_TIMEOUT_MS = 30_000
 const DASHBOARD_STORAGE_PREFIX = 'venture-herd-summary-cache-v2'
 let cachedDashboard: DashboardSummary | null = null
 let cachedAt = 0
@@ -187,7 +187,7 @@ export function getCachedDashboardSummary(): DashboardSummary | null {
 
 export async function getDashboardSummary(dueDays = 30, forceRefresh = false): Promise<DashboardSummary> {
   if (dueDays !== 30) {
-    const response = await fetch(`${API_BASE}/Dashboard?dueDays=${dueDays}`)
+    const response = await startupRead(`${API_BASE}/Dashboard?dueDays=${dueDays}`)
     if (!response.ok) throw new Error('Failed to load dashboard')
     return normalizeDashboardSummary(await response.json())
   }
@@ -203,20 +203,7 @@ export async function getDashboardSummary(dueDays = 30, forceRefresh = false): P
   }
 
   dashboardRequest = (async () => {
-    const controller = new AbortController()
-    const timeout = window.setTimeout(
-      () => controller.abort(),
-      DASHBOARD_TIMEOUT_MS
-    )
-
-    let response: Response
-    try {
-      response = await fetch(`${API_BASE}/Dashboard`, {
-        signal: controller.signal
-      })
-    } finally {
-      window.clearTimeout(timeout)
-    }
+    const response = await startupRead(`${API_BASE}/Dashboard`)
 
     if (!response.ok) {
       throw new Error('Failed to load dashboard')

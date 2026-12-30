@@ -1,4 +1,5 @@
 import { saveRequest } from './saveRequest'
+import { startupRead } from './startup'
 
 const API_BASE = import.meta.env.VITE_API_URL
 
@@ -122,7 +123,7 @@ export async function deleteBreedingEvent(
 }
 
 export async function getLatestPregnancyStatuses(): Promise<Record<number, number>> {
-  const response = await fetch(`${API_BASE}/BreedingEvents/latest-status`)
+  const response = await startupRead(`${API_BASE}/BreedingEvents/latest-status`)
 
   if (!response.ok) {
     throw new Error('Failed to load latest pregnancy statuses')

@@ -5,8 +5,10 @@ namespace VentureHerdManager.Api.Services;
 
 public static class ReproductiveEventRules
 {
-    public const int StandardGestationDays = 280;
-    public const int EmbryoTransferGestationDays = 273;
+    public const int StandardGestationDays = 283;
+    public const int EmbryoAgeAtTransferDays = 7;
+    public const int EmbryoTransferGestationDays =
+        StandardGestationDays - EmbryoAgeAtTransferDays;
     public const int PregnancyCheckAfterBreedingDays = 30;
     public const int PregnancyCheckAfterTransferDays = 28;
     public const int DryPeriodDays = 60;

@@ -116,7 +116,7 @@ public sealed class ReproductiveIntegrityTests
         Assert.Equal(EmbryoStatus.Successful, embryo.Status);
         Assert.Equal(PregnancyStatus.Pregnant, breeding.PregnancyStatus);
         Assert.Equal(
-            breeding.BreedingDate.AddDays(273),
+            breeding.BreedingDate.AddDays(276),
             breeding.ExpectedDueDate);
         Assert.Single(await context.BreedingEvents.ToListAsync());
     }

@@ -37,15 +37,20 @@ public class HeatService
                 BreedingDate = breedingDate,
                 SireUsed = request.SireUsed ?? "",
                 BreedingType = breedingType,
-                PregnancyCheckDueDate = breedingDate.AddDays(30),
-                ExpectedDueDate = breedingType == BreedingType.EmbryoTransfer
-                    ? breedingDate.AddDays(287)
-                    : breedingDate.AddDays(280),
+                PregnancyCheckDueDate = breedingDate.AddDays(
+                    breedingType == BreedingType.EmbryoTransfer
+                        ? ReproductiveEventRules.PregnancyCheckAfterTransferDays
+                        : ReproductiveEventRules.PregnancyCheckAfterBreedingDays),
                 PregnancyStatus = PregnancyStatus.Unconfirmed,
                 Notes = request.BreedingNotes,
                 CreatedBy = request.CreatedBy
             };
 
+            // WasBred records an actual service. For embryo transfers the
+            // service date must be the actual implant date, not a planned heat.
+            ReproductiveEventRules.ApplyPregnancyStatus(
+                breedingEvent, PregnancyStatus.Unconfirmed,
+                breedingType == BreedingType.EmbryoTransfer, null);
             _context.BreedingEvents.Add(breedingEvent);
         }
 

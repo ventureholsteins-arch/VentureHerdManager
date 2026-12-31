@@ -13,6 +13,36 @@ namespace VentureHerdManager.Api.Tests;
 
 public sealed class PregnancyCheckTests
 {
+    [Theory]
+    [InlineData(BreedingType.AI, 15)]
+    [InlineData(BreedingType.EmbryoTransfer, 22)]
+    public async Task DaySevenTransferAndAiHaveSameExpectedCalvingDate(
+        BreedingType type, int day)
+    {
+        await using var context = CreateContext();
+        var animal = new Animal { BarnName = "Major test" };
+        context.Animals.Add(animal);
+        await context.SaveChangesAsync();
+        var controller = new BreedingEventsController(
+            context, NullLogger<BreedingEventsController>.Instance);
+        var breeding = new BreedingEvent
+        {
+            AnimalId = animal.AnimalId,
+            BreedingDate = new DateTime(2026, 11, day),
+            BreedingType = type,
+            SireUsed = "Major"
+        };
+
+        await controller.Create(breeding);
+
+        Assert.Equal(new DateTime(2027, 8, 25), breeding.ExpectedDueDate);
+        Assert.Equal(new DateTime(2027, 6, 26), breeding.RecommendedDryOffDate);
+        Assert.Equal(new DateTime(2027, 8, 4), breeding.CloseUpDate);
+        await controller.UpdatePregnancyStatus(
+            breeding.BreedingEventId, PregnancyStatus.Pregnant);
+        Assert.Equal(new DateTime(2027, 8, 25), breeding.ExpectedDueDate);
+    }
+
     [Fact]
     public async Task ConfirmingRegularBreedingSetsPregnancyAndDueDates()
     {
@@ -41,9 +71,9 @@ public sealed class PregnancyCheckTests
         Assert.IsType<NoContentResult>(result);
         Assert.Equal(PregnancyStatus.Pregnant, breeding.PregnancyStatus);
         Assert.NotNull(breeding.PregnancyCheckDate);
-        Assert.Equal(bredDate.AddDays(280), breeding.ExpectedDueDate);
-        Assert.Equal(bredDate.AddDays(220), breeding.RecommendedDryOffDate);
-        Assert.Equal(bredDate.AddDays(259), breeding.CloseUpDate);
+        Assert.Equal(bredDate.AddDays(283), breeding.ExpectedDueDate);
+        Assert.Equal(bredDate.AddDays(223), breeding.RecommendedDryOffDate);
+        Assert.Equal(bredDate.AddDays(262), breeding.CloseUpDate);
     }
 
     [Fact]
@@ -138,7 +168,7 @@ public sealed class PregnancyCheckTests
         Assert.Equal("Polly x Corrected Goldwyn", embryo.Mating);
         Assert.Equal(new DateOnly(2026, 7, 16), embryo.ImplantDate);
         Assert.Equal(
-            new DateTime(2026, 7, 16).AddDays(273),
+            new DateTime(2026, 7, 16).AddDays(276),
             breeding.ExpectedDueDate);
     }
 

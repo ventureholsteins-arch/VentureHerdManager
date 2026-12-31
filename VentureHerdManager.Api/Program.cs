@@ -582,6 +582,16 @@ static async Task InitializeDatabaseAsync(
     // the complete schema is present.
     await EnsureHerdDataAnalyticsSchemaAsync(context);
 
+    // Do not rewrite demo sessions or historical services. The repair is
+    // idempotent and will be retried by background initialization on failure.
+    if (!isDemoMode)
+    {
+        var repaired = await LegacyGestationDateRepair.RepairAsync(context);
+        app.Logger.LogInformation(
+            "Gestation date repair corrected {BreedingCount} current breeding records.",
+            repaired);
+    }
+
     // ── ShowAchievements table ────────────────────────────────────────────────
     try
     {
@@ -1149,7 +1159,7 @@ static async Task InitializeDatabaseAsync(
                         BreedingType = BreedingType.Natural,
                         PregnancyStatus = PregnancyStatus.Unconfirmed,
                         PregnancyCheckDueDate = DateTime.UtcNow.AddDays(10),
-                        ExpectedDueDate = DateTime.UtcNow.AddDays(280),
+                        ExpectedDueDate = DateTime.UtcNow.AddDays(-20).AddDays(ReproductiveEventRules.StandardGestationDays),
                         CreatedAt = DateTime.UtcNow,
                         UpdatedAt = DateTime.UtcNow
                     },
@@ -1161,7 +1171,7 @@ static async Task InitializeDatabaseAsync(
                         BreedingType = BreedingType.AI,
                         PregnancyStatus = PregnancyStatus.Pregnant,
                         PregnancyCheckDueDate = DateTime.UtcNow.AddDays(-5),
-                        ExpectedDueDate = DateTime.UtcNow.AddDays(20),
+                        ExpectedDueDate = DateTime.UtcNow.AddDays(-45).AddDays(ReproductiveEventRules.StandardGestationDays),
                         CreatedAt = DateTime.UtcNow,
                         UpdatedAt = DateTime.UtcNow
                     });

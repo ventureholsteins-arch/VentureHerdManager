@@ -433,8 +433,8 @@ public class DemoController : ControllerBase
                 SireUsed = "Oak Lane Premier", BreedingType = BreedingType.AI,
                 PregnancyStatus = PregnancyStatus.Pregnant,
                 PregnancyCheckDate = utcNow.AddDays(-2), PregnancyCheckDueDate = utcNow.AddDays(-2),
-                ExpectedDueDate = utcNow.AddDays(250), RecommendedDryOffDate = utcNow.AddDays(220),
-                CloseUpDate = utcNow.AddDays(235), Notes = "Confirmed pregnant demo breeding.",
+                ExpectedDueDate = utcNow.AddDays(-30 + ReproductiveEventRules.StandardGestationDays), RecommendedDryOffDate = utcNow.AddDays(-30 + ReproductiveEventRules.StandardGestationDays - ReproductiveEventRules.DryPeriodDays),
+                CloseUpDate = utcNow.AddDays(-30 + ReproductiveEventRules.StandardGestationDays - ReproductiveEventRules.CloseUpDays), Notes = "Confirmed pregnant demo breeding.",
                 CreatedBy = seedUser, UpdatedBy = seedUser
             },
             new BreedingEvent
@@ -442,8 +442,8 @@ public class DemoController : ControllerBase
                 AnimalId = juniper.AnimalId, BreedingDate = utcNow.AddDays(-36),
                 SireUsed = "Riverbend Summit", BreedingType = BreedingType.AI,
                 PregnancyStatus = PregnancyStatus.Unconfirmed,
-                PregnancyCheckDueDate = utcNow.AddDays(-1), ExpectedDueDate = utcNow.AddDays(244),
-                RecommendedDryOffDate = utcNow.AddDays(214), CloseUpDate = utcNow.AddDays(229),
+                PregnancyCheckDueDate = utcNow.AddDays(-1), ExpectedDueDate = utcNow.AddDays(-36 + ReproductiveEventRules.StandardGestationDays),
+                RecommendedDryOffDate = utcNow.AddDays(-36 + ReproductiveEventRules.StandardGestationDays - ReproductiveEventRules.DryPeriodDays), CloseUpDate = utcNow.AddDays(-36 + ReproductiveEventRules.StandardGestationDays - ReproductiveEventRules.CloseUpDays),
                 Notes = "Pregnancy check due now.", CreatedBy = seedUser, UpdatedBy = seedUser
             },
             new BreedingEvent
@@ -451,8 +451,8 @@ public class DemoController : ControllerBase
                 AnimalId = ivy.AnimalId, BreedingDate = utcNow.AddDays(-28),
                 SireUsed = "Pine Ridge Atlas", BreedingType = BreedingType.AI,
                 PregnancyStatus = PregnancyStatus.Recheck,
-                PregnancyCheckDueDate = utcNow.AddDays(7), ExpectedDueDate = utcNow.AddDays(252),
-                RecommendedDryOffDate = utcNow.AddDays(222), CloseUpDate = utcNow.AddDays(237),
+                PregnancyCheckDueDate = utcNow.AddDays(7), ExpectedDueDate = utcNow.AddDays(-28 + ReproductiveEventRules.StandardGestationDays),
+                RecommendedDryOffDate = utcNow.AddDays(-28 + ReproductiveEventRules.StandardGestationDays - ReproductiveEventRules.DryPeriodDays), CloseUpDate = utcNow.AddDays(-28 + ReproductiveEventRules.StandardGestationDays - ReproductiveEventRules.CloseUpDays),
                 Notes = "Heifer marked for recheck.", CreatedBy = seedUser, UpdatedBy = seedUser
             },
             new BreedingEvent
@@ -460,8 +460,8 @@ public class DemoController : ControllerBase
                 AnimalId = maple.AnimalId, BreedingDate = utcNow.AddDays(-170),
                 SireUsed = "Northstar Legend", BreedingType = BreedingType.AI,
                 PregnancyStatus = PregnancyStatus.Pregnant, PregnancyCheckDate = utcNow.AddDays(-135),
-                PregnancyCheckDueDate = utcNow.AddDays(-135), ExpectedDueDate = utcNow.AddDays(110),
-                RecommendedDryOffDate = utcNow.AddDays(80), CloseUpDate = utcNow.AddDays(95),
+                PregnancyCheckDueDate = utcNow.AddDays(-135), ExpectedDueDate = utcNow.AddDays(-170 + ReproductiveEventRules.StandardGestationDays),
+                RecommendedDryOffDate = utcNow.AddDays(-170 + ReproductiveEventRules.StandardGestationDays - ReproductiveEventRules.DryPeriodDays), CloseUpDate = utcNow.AddDays(-170 + ReproductiveEventRules.StandardGestationDays - ReproductiveEventRules.CloseUpDays),
                 Notes = "Confirmed pregnancy for dry-off planning.", CreatedBy = seedUser, UpdatedBy = seedUser
             },
             new BreedingEvent
@@ -469,8 +469,8 @@ public class DemoController : ControllerBase
                 AnimalId = willow.AnimalId, BreedingDate = utcNow.AddDays(-245),
                 SireUsed = "Nordic Chief", BreedingType = BreedingType.AI,
                 PregnancyStatus = PregnancyStatus.Pregnant, PregnancyCheckDate = utcNow.AddDays(-210),
-                PregnancyCheckDueDate = utcNow.AddDays(-210), ExpectedDueDate = utcNow.AddDays(35),
-                RecommendedDryOffDate = utcNow.AddDays(5), CloseUpDate = utcNow.AddDays(20),
+                PregnancyCheckDueDate = utcNow.AddDays(-210), ExpectedDueDate = utcNow.AddDays(-245 + ReproductiveEventRules.StandardGestationDays),
+                RecommendedDryOffDate = utcNow.AddDays(-245 + ReproductiveEventRules.StandardGestationDays - ReproductiveEventRules.DryPeriodDays), CloseUpDate = utcNow.AddDays(-245 + ReproductiveEventRules.StandardGestationDays - ReproductiveEventRules.CloseUpDays),
                 Notes = "Dry cow due next month.", CreatedBy = seedUser, UpdatedBy = seedUser
             });
 
@@ -593,8 +593,9 @@ public class DemoController : ControllerBase
                 BreedingType = BreedingType.AI,
                 PregnancyStatus = PregnancyStatus.Unconfirmed,
                 PregnancyCheckDueDate = breedingDate.AddDays(35),
-                ExpectedDueDate = breedingDate.AddDays(280),
-                RecommendedDryOffDate = breedingDate.AddDays(250),
+                ExpectedDueDate = breedingDate.AddDays(ReproductiveEventRules.StandardGestationDays),
+                RecommendedDryOffDate = breedingDate.AddDays(ReproductiveEventRules.StandardGestationDays - ReproductiveEventRules.DryPeriodDays),
+                CloseUpDate = breedingDate.AddDays(ReproductiveEventRules.StandardGestationDays - ReproductiveEventRules.CloseUpDays),
                 CreatedBy = seedUser,
                 UpdatedBy = seedUser,
                 CreatedAt = breedingDate,
@@ -660,9 +661,9 @@ public class DemoController : ControllerBase
                 PregnancyStatus = PregnancyStatus.Pregnant,
                 PregnancyCheckDate = utcNow.AddMonths(-1),
                 PregnancyCheckDueDate = utcNow.AddMonths(-2).AddDays(35),
-                ExpectedDueDate = utcNow.AddMonths(-2).AddDays(280),
-                RecommendedDryOffDate = utcNow.AddMonths(-2).AddDays(220),
-                CloseUpDate = utcNow.AddMonths(-2).AddDays(259),
+                ExpectedDueDate = utcNow.AddMonths(-2).AddDays(ReproductiveEventRules.EmbryoTransferGestationDays),
+                RecommendedDryOffDate = utcNow.AddMonths(-2).AddDays(ReproductiveEventRules.EmbryoTransferGestationDays - ReproductiveEventRules.DryPeriodDays),
+                CloseUpDate = utcNow.AddMonths(-2).AddDays(ReproductiveEventRules.EmbryoTransferGestationDays - ReproductiveEventRules.CloseUpDays),
                 Notes = "Demo confirmed embryo pregnancy.",
                 CreatedBy = seedUser,
                 UpdatedBy = seedUser

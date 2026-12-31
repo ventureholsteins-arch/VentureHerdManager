@@ -9,6 +9,14 @@ on:
       - main
     paths:
       - "VentureHerdManager.Api/**"
+      - "VentureHerdManager.Api.Tests/**"
+      - ".github/workflows/main_ventureherdmanager-api.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "VentureHerdManager.Api/**"
+      - "VentureHerdManager.Api.Tests/**"
       - ".github/workflows/main_ventureherdmanager-api.yml"
   workflow_dispatch:
     inputs:
@@ -35,16 +43,22 @@ jobs:
       - name: Build with dotnet
         run: dotnet build VentureHerdManager.Api/VentureHerdManager.Api.csproj --configuration Release
 
+      - name: Test reproductive rules and repair
+        run: dotnet test VentureHerdManager.Api.Tests/VentureHerdManager.Api.Tests.csproj --configuration Release --filter "FullyQualifiedName~PregnancyCheckTests|FullyQualifiedName~ReproductiveIntegrityTests|FullyQualifiedName~PaperRecordImportServiceTests|FullyQualifiedName~LegacyGestationDateRepairTests"
+
       - name: dotnet publish
+        if: github.event_name != 'pull_request'
         run: dotnet publish VentureHerdManager.Api/VentureHerdManager.Api.csproj -c Release -o ${{env.DOTNET_ROOT}}/myapp
 
       - name: Upload artifact for deployment job
+        if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: .net-app
           path: ${{env.DOTNET_ROOT}}/myapp
 
   deploy:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     needs: build
     permissions:

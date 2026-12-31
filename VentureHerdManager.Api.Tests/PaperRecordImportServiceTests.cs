@@ -305,7 +305,7 @@ public sealed class PaperRecordImportServiceTests : IAsyncLifetime
         Assert.Equal(1, report.DuplicateBreedingsSkipped);
         Assert.Equal(PregnancyStatus.Pregnant, existing.PregnancyStatus);
         Assert.Equal(
-            existing.BreedingDate.AddDays(280),
+            existing.BreedingDate.AddDays(283),
             existing.ExpectedDueDate);
     }
 
